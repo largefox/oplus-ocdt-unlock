@@ -46,11 +46,11 @@ ocdt + 0x10 项目号：8f b2 -> a3 82   （其余 131,070 字节保持不变）
 本方案**不修改 `abl`、`xbl`、`vbmeta` 或签名段**。相比之下：
 
 * 社区常见的“整段替换他机前 32 字节”会连带改动 `DtsiNo`，影响机型识别与触摸配置；
-* 某些“修改标志位并清零签名段”的方案通常要求**先刷入解锁版 `abl**`，而刷写 `abl` 往往伴随更高的校验或防回滚（ARB）风险。
+* 某些“修改标志位并清零签名段”的方案通常要求**先刷入解锁版 `abl`**，而刷写 `abl` 往往伴随更高的校验或防回滚（ARB）风险。
 
 ### 2. 免 9008、免拆机、免解锁版 ABL
 
-整个流程只需**一次临时 root**（任何本地提权漏洞 LPE 均可接入，见 [`docs/03-lpe-interface.md`](https://www.google.com/search?q=docs/03-lpe-interface.md)）。对于已关闭官方深度测试、且因 ARB 熔断导致免授权 9008（EDL）不可用的老机型，这是一条可行的纯软件路径。
+整个流程只需**一次临时 root**（任何本地提权漏洞 LPE 均可接入，见 [docs/03-lpe-interface.md](docs/03-lpe-interface.md)）。对于已关闭官方深度测试、且因 ARB 熔断导致免授权 9008（EDL）不可用的老机型，这是一条可行的纯软件路径。
 
 ### 3. 可无损回滚：保住解锁，也保住触摸
 
@@ -72,11 +72,11 @@ ocdt + 0x10 项目号：8f b2 -> a3 82   （其余 131,070 字节保持不变）
 
 ### 6. 明确判据、常见误判与回滚指引
 
-[`docs/06-runbook.md`](https://www.google.com/search?q=docs/06-runbook.md) 为各阶段提供成功判据、失败表现与回滚步骤，重点覆盖 **fastboot 仍 1 秒重启**、**触摸失灵**、**`fastboot flashing unlock` 仅返回 `OKAY` 未实际解锁**等典型现象。
+[docs/06-runbook.md](docs/06-runbook.md) 为各阶段提供成功判据、失败表现与回滚步骤，重点覆盖 **fastboot 仍 1 秒重启**、**触摸失灵**、**`fastboot flashing unlock` 仅返回 `OKAY` 未实际解锁**等典型现象。
 
 ### 7. 经过实机验证
 
-[`examples/pexm00-f23.md`](https://www.google.com/search?q=examples/pexm00-f23.md) 记录了 **OPPO K9 5G（PEXM00 / ColorOS 13 F.23 / 内核 4.19.157-perf+）** 的完整实战过程与踩坑记录。
+[examples/pexm00-f23.md](examples/pexm00-f23.md) 记录了 **OPPO K9 5G（PEXM00 / ColorOS 13 F.23 / 内核 4.19.157-perf+）** 的完整实战过程与踩坑记录。
 
 ---
 
@@ -86,6 +86,7 @@ ocdt + 0x10 项目号：8f b2 -> a3 82   （其余 131,070 字节保持不变）
 oplus-ocdt-unlock/
 ├── README.md
 ├── docs/
+│   ├── 00-original-writeup.md # 原始说明（归档）
 │   ├── 01-architecture.md     # 三层架构、数据流与模块职责边界
 │   ├── 02-gate-principle.md   # ABL 门禁原理（两类资格来源、ResetSystem、命令处理）
 │   ├── 03-lpe-interface.md    # 提权层接口规范（LPE 接入方式）
@@ -164,7 +165,7 @@ python3 tools/compat_check.py \
 
 ```
 
-详细机型分类见 [`docs/08-device-matrix.md`](https://www.google.com/search?q=docs/08-device-matrix.md)。
+详细机型分类见 [docs/08-device-matrix.md](docs/08-device-matrix.md)。
 
 ### 适用条件
 
