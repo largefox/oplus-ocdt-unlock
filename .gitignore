@@ -1,0 +1,6 @@
+*.img
+!examples/*.img
+__pycache__/
+*.pyc
+.DS_Store
+/out/
