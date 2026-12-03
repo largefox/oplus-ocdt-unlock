@@ -41,10 +41,12 @@ oplus-ocdt-unlock/
 │   ├── 04-abl-static-check.md ABL 静态自检流程（判断机型是否在适用面内）
 │   ├── 05-ocdt-format.md      ocdt 结构 + geyixue 编解码推导
 │   ├── 06-runbook.md          实操 runbook（含判据、失败现象、回滚）
-│   └── 07-risks.md            风险与红线清单
+│   ├── 07-risks.md            风险与红线清单
+│   └── 08-device-matrix.md    ★ 机型适用性矩阵（SUPPORTED / EXPERIMENTAL / 禁区）
 ├── tools/
 │   ├── ocdt_projnum.py        ocdt 项目号 编解码 / 校验 / 打补丁（可独立使用）
 │   ├── abl_scan.py            ABL 静态扫描：白名单 / 命令表 / ResetSystem 调用点
+│   ├── compat_check.py        ★ 一键判定机型是否适用（三档结论 + 理由）
 │   └── dump_partitions.sh     root 下分区备份
 ├── scripts/
 │   ├── 02_patch_ocdt.sh
@@ -76,7 +78,34 @@ bash scripts/04_restore_ocdt.sh ocdt_orig.img
 
 ---
 
+## ⚠️ 前置条件：**必须有一次临时 root**
+
+写 `ocdt` 是**块设备写**，而 `/dev/block/by-name/ocdt` 属 `root:root 0600` ——
+`adb shell`（uid 2000）连读都读不到，更别说写。两条常见「不需要 root」的路径都不成立：
+
+| 路径 | 为什么不行 |
+|---|---|
+| EDL / 9008 | 需要厂商签名的 programmer + digest + sign；新固件普遍已 ARB 熔断 |
+| fastboot | 需要**已经解锁**才能写 ocdt —— 而解锁正是我们要达成的目标（循环依赖） |
+
+所以完整链条是：**任意 LPE 拿一次 root → 写 ocdt → 重启进 fastboot 解锁 → 刷回原厂 ocdt**。
+提权层与具体漏洞解耦，接口约定见 [docs/03-lpe-interface.md](docs/03-lpe-interface.md)。
+
+---
+
 ## 适用面与红线
+
+**先跑一条命令判定你的机型**：
+
+```bash
+python3 tools/compat_check.py \
+    --abl firmware-update/abl.img \
+    --xbl firmware-update/xbl.img \
+    --ocdt ocdt_orig.img \
+    --ota <你的固件版本号>
+```
+
+三档结论与完整机型清单见 [docs/08-device-matrix.md](docs/08-device-matrix.md)。
 
 **适用**
 - 高通平台 + ABL 存在「项目号白名单 / 一加工程号」这条放行路径；
